@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Sales Dashboard</title>
+    <!-- Bootstrap CSS from CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #343a40;
+            padding-top: 20px;
+        }
+        .container {
+            max-width: 960px;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        h1 {
+            color: #007bff;
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .table {
+            margin-bottom: 20px;
+        }
+        .table th {
+            background-color: #e9ecef;
+            color: #495057;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            vertical-align: middle;
+        }
+        .table td {
+            vertical-align: middle;
+        }
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+        .table-bordered {
+            border: 1px solid #dee2e6;
+        }
+        .table-bordered th, .table-bordered td {
+            border: 1px solid #dee2e6;
+        }
+        .total-sales-footer {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #007bff;
+        }
+        .text-end {
+            text-align: right;
+        }
+        .loading-message, .error-message {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.1em;
+            color: #6c757d;
+        }
+        .error-message {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        @media (max-width: 768px) {
+            .container {
+                margin-top: 15px;
+                padding: 15px;
+            }
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 20px;
+            }
+            .table th, .table td {
+                font-size: 0.85em;
+            }
+            .total-sales-footer {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Product Sales Dashboard</h1>
+
+        <div id="sales-section">
+            <p class="loading-message" id="loading-sales">Loading product sales data...</p>
+            <p class="error-message" id="error-sales" style="display: none;"></p>
+
+            <div class="table-responsive">
+                <table id="product-sales" class="table table-striped table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th class="text-end">Total Sales</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Product sales rows will be inserted here by JavaScript -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-sales-footer">
+                            <td>Total Sales:</td>
+                            <td class="text-end" id="total-sales">$0.00</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS from CDN (Popper.js and Bootstrap JS bundle) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Get references to DOM elements
+            const productSalesTbody = document.querySelector("#product-sales tbody");
+            const totalSalesElement = document.getElementById("total-sales");
+            const loadingMessage = document.getElementById("loading-sales");
+            const errorMessage = document.getElementById("error-sales");
+            const productSalesTable = document.getElementById("product-sales");
+
+            // Sample product sales data (client-side, no server needed)
+            // In a real application, this would come from an API call.
+            const productSalesData = [
+                { product: "Laptop", sales: 120000.50 },
+                { product: "Wireless Mouse", sales: 15000.75 },
+                { product: "Mechanical Keyboard", sales: 25000.00 },
+                { product: "4K Monitor", sales: 80000.20 },
+                { product: "HD Webcam", sales: 7500.99 },
+                { product: "External SSD", sales: 30000.00 },
+                { product: "Gaming Headset", sales: 18000.50 }
+            ];
+
+            /**
+             * Renders the product sales table and updates the total sales.
+             */
+            function renderProductSales() {
+                try {
+                    // Hide loading message and show table
+                    loadingMessage.style.display = 'none';
+                    productSalesTable.style.display = ''; // Ensure table is visible
+
+                    // Clear any existing rows in the table body
+                    productSalesTbody.innerHTML = '';
+                    let totalSales = 0;
+
+                    if (!productSalesData || productSalesData.length === 0) {
+                        // Display a message if no data is available
+                        const row = document.createElement("tr");
+                        row.innerHTML = `<td colspan="2" class="text-center text-muted">No product sales data available.</td>`;
+                        productSalesTbody.appendChild(row);
+                        totalSalesElement.textContent = '$0.00'; // Reset total sales
+                        return;
+                    }
+
+                    // Iterate over the sales data to populate the table
+                    productSalesData.forEach(item => {
+                        const row = document.createElement("tr");
+                        row.innerHTML = `
+                            <td>${item.product}</td>
+                            <td class="text-end">$${item.sales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        `;
+                        productSalesTbody.appendChild(row);
+                        totalSales += item.sales; // Accumulate total sales
+                    });
+
+                    // Update the total sales display in the table footer
+                    totalSalesElement.textContent = `$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+                } catch (error) {
+                    // Handle any errors during rendering
+                    console.error("Error rendering product sales:", error);
+                    errorMessage.textContent = "Failed to load product sales data. Please try again.";
+                    errorMessage.style.display = 'block'; // Show error message
+                    productSalesTbody.innerHTML = ''; // Clear table
+                    totalSalesElement.textContent = '$0.00'; // Reset total sales
+                    productSalesTable.style.display = 'none'; // Hide table on error
+                }
+            }
+
+            // Initial call to render the sales data when the DOM is fully loaded
+            renderProductSales();
+        });
+    </script>
+</body>
+</html>
